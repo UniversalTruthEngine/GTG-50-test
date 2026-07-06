@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTG 50</title>
+  <meta name="theme-color" content="#38bdf8">
+  <meta name="description" content="GTG 50 - small movements, big results.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root{
+      --bg:#07111f; --card:#111827; --card2:#0f172a; --text:#e5e7eb;
+      --muted:#94a3b8; --line:#334155; --accent:#38bdf8; --done:#22c55e;
+      --warn:#f97316; --soft:#1e293b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; padding:14px; color:var(--text);
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:linear-gradient(180deg,#020617,#0f172a 55%,#07111f);
+    }
+    .wrap{max-width:940px;margin:0 auto}
+    header,.panel,.exercise{
+      background:rgba(17,24,39,.94); border:1px solid var(--line);
+      border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.18);
+    }
+    header{padding:16px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+    .logo{width:54px;height:54px;border-radius:14px;border:1px solid var(--accent)}
+    h1{margin:0;font-size:2.1rem;letter-spacing:.3px}
+    .tagline{margin-top:6px;color:var(--muted);line-height:1.35}
+    .dashboard{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px;
+    }
+    .metric{background:rgba(15,23,42,.92);border:1px solid var(--line);border-radius:16px;padding:12px}
+    .metric .label{color:var(--muted);font-size:.82rem}
+    .metric .value{font-size:1.35rem;font-weight:800;margin-top:3px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    button,label.importLabel{
+      border:0;border-radius:12px;padding:10px 12px;background:var(--soft);
+      color:var(--text);font-weight:700;cursor:pointer;font-size:.94rem;display:inline-block;
+    }
+    button.primary{background:var(--accent);color:#082f49}
+    button.coach{background:var(--done);color:#052e16}
+    button.warn{background:var(--warn);color:#111827}
+    input[type=file]{display:none}
+    .panel{padding:12px;margin-bottom:12px}
+    .panelTitle{font-weight:800;margin-bottom:8px}
+    .summaryGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--muted);font-size:.92rem}
+    .exercise{
+      padding:12px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;
+    }
+    .name{font-weight:800;font-size:1.03rem}
+    .target{color:var(--muted);font-size:.88rem;margin-top:2px}
+    .why{color:#cbd5e1;font-size:.85rem;margin-top:3px}
+    .ticks{display:flex;gap:8px}
+    .tick{
+      width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
+      background:#020617;color:var(--muted);display:flex;align-items:center;justify-content:center;
+      font-size:1.25rem;font-weight:850;user-select:none;cursor:pointer;transition:transform .08s ease, background .15s ease;
+    }
+    .tick:active{transform:scale(.94)}
+    .tick.done{background:var(--done);border-color:var(--done);color:#052e16}
+    textarea{
+      width:100%;min-height:72px;border-radius:14px;border:1px solid var(--line);
+      background:#020617;color:var(--text);padding:12px;font-family:inherit;font-size:1rem;
+    }
+    .small{font-size:.82rem;color:var(--muted);margin-top:6px}
+    .footer{color:var(--muted);font-size:.82rem;text-align:center;margin:20px 0 8px}
+    .installHint{display:none;color:#cbd5e1;background:#0f172a;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px}
+    @media(max-width:720px){
+      .dashboard{grid-template-columns:1fr 1fr}
+      .exercise{grid-template-columns:1fr}
+      .ticks{justify-content:flex-start}
+      .tick{width:48px;height:48px}
+      .summaryGrid{grid-template-columns:1fr}
+      header{align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="icon-192.png" alt="GTG 50 icon">
+    <div>
+      <h1>GTG 50</h1>
+      <div class="tagline">
+        Small movements. Big results.<br>
+        Never train to failure. Choose any two exercises when you pass the bar.
+      </div>
+    </div>
+  </header>
+
+  <div id="installHint" class="installHint">
+    Tip: once hosted on GitHub Pages, open this in Chrome and use <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+  </div>
+
+  <section class="dashboard">
+    <div class="metric"><div class="label">Today</div><div class="value" id="todayTicks">0 ticks</div></div>
+    <div class="metric"><div class="label">This week</div><div class="value" id="weekTicks">0 ticks</div></div>
+    <div class="metric"><div class="label">Last updated</div><div class="value" id="lastUpdated">—</div></div>
+  </section>
+
+  <div class="toolbar">
+    <button class="coach" onclick="copyCoachReport()">Send to Coach</button>
+    <button class="primary" onclick="exportJSON()">Export JSON</button>
+    <button onclick="exportCSV()">Export CSV</button>
+    <label class="importLabel" for="importFile">Import JSON</label>
+    <input id="importFile" type="file" accept=".json,application/json">
+    <button onclick="showAbout()">About</button>
+    <button class="warn" onclick="resetToday()">Reset Today</button>
+  </div>
+
+  <section class="panel" id="aboutPanel" style="display:none">
+    <div class="panelTitle">About GTG 50</div>
+    <div class="small">
+      Version: <strong>0.3</strong><br>
+      Build: <strong>Production-ready PWA package for GitHub Pages</strong><br>
+      Storage: <strong>Local to this browser/device</strong><br>
+      Update rule: <strong>Export JSON before updating</strong>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelTitle">Weekly Summary</div>
+    <div class="summaryGrid" id="weeklySummary"></div>
+    <div class="small">No targets. This is information only.</div>
+  </section>
+
+  <main id="list"></main>
+
+  <section class="panel">
+    <div class="panelTitle">Today's Note</div>
+    <textarea id="note" placeholder="Optional note, e.g. calf good, travelling, swim felt relaxed..."></textarea>
+    <div class="small">Saved automatically on this phone.</div>
+  </section>
+
+  <div class="footer">GTG 50 v0.3 — local-first, installable PWA, no login, no cloud, no guilt.</div>
+</div>
+
+<script>
+const APP_VERSION = "0.3";
+const STORAGE_KEY = "gtg50_data";
+const exercises = [
+  ["Pull-ups","2–3 reps","Upper pull / grip"],
+  ["Chin-ups","2–3 reps","Back / biceps"],
+  ["Press-ups","10 reps","Chest / shoulders"],
+  ["Slow air squats","10 reps","Legs / mobility"],
+  ["Sit-ups","10 reps","Core"],
+  ["Front plank","30–45 sec","Core stability"],
+  ["Glute bridges","10 reps","Glutes / running support"],
+  ["Straight-leg calf raises","10 reps","Calf resilience"],
+  ["Bent-knee calf raises","10 reps","Soleus / running support"],
+  ["Dead hang","20–30 sec","Shoulders / grip"],
+  ["Single-leg balance L","30 sec","Stability"],
+  ["Single-leg balance R","30 sec","Stability"],
+  ["Bird dog","10 alternating reps","Core / pelvis control"],
+  ["Band pull-aparts","10 reps","Shoulders / posture"],
+  ["Hip flexor stretch","20 sec each side","Mobility"]
+];
+
+function todayKey(){ return new Date().toISOString().slice(0,10); }
+function loadAll(){ return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+function saveAll(data){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+function blankDay(){
+  const ticks = {};
+  exercises.forEach((e,i)=> ticks[i] = [
+    {done:false, timestamp:null},
+    {done:false, timestamp:null},
+    {done:false, timestamp:null}
+  ]);
+  return { ticks, note:"", createdAt:new Date().toISOString(), updatedAt:null };
+}
+
+function normaliseDay(day){
+  if(!day.ticks) day.ticks = {};
+  exercises.forEach((e,i)=>{
+    const old = day.ticks[i];
+    if(!old) day.ticks[i] = [
+      {done:false,timestamp:null},{done:false,timestamp:null},{done:false,timestamp:null}
+    ];
+    else if(Array.isArray(old)){
+      day.ticks[i] = old.map(v => typeof v === "boolean" ? {done:v,timestamp:null} : v);
+      while(day.ticks[i].length < 3) day.ticks[i].push({done:false,timestamp:null});
+    }
+  });
+  if(day.note === undefined) day.note = "";
+  return day;
+}
+
+function ensureToday(){
+  const data = loadAll();
+  Object.keys(data).forEach(k => data[k] = normaliseDay(data[k]));
+  const day = todayKey();
+  if(!data[day]) data[day] = blankDay();
+  saveAll(data);
+  return data;
+}
+
+function countDay(day){
+  let n = 0;
+  if(!day || !day.ticks) return 0;
+  exercises.forEach((e,i)=>{
+    (day.ticks[i] || []).forEach(t => { if(t.done) n++; });
+  });
+  return n;
+}
+
+function startOfWeekDate(d){
+  const x = new Date(d + "T12:00:00");
+  const day = x.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  x.setDate(x.getDate() + diff);
+  return x.toISOString().slice(0,10);
+}
+function withinThisWeek(dateStr){
+  const start = startOfWeekDate(todayKey());
+  return dateStr >= start && dateStr <= todayKey();
+}
+
+function render(){
+  const data = ensureToday();
+  const day = todayKey();
+  const root = document.getElementById("list");
+  root.innerHTML = "";
+  let count = 0;
+  exercises.forEach((ex,i)=>{
+    const row = document.createElement("div");
+    row.className = "exercise";
+    const left = document.createElement("div");
+    left.innerHTML = `<div class="name">${ex[0]}</div><div class="target">${ex[1]}</div><div class="why">${ex[2]}</div>`;
+    const ticks = document.createElement("div");
+    ticks.className = "ticks";
+    data[day].ticks[i].forEach((obj,j)=>{
+      if(obj.done) count++;
+      const b = document.createElement("div");
+      b.className = "tick" + (obj.done ? " done" : "");
+      b.textContent = obj.done ? "✓" : (j+1);
+      b.onclick = () => toggleTick(i,j);
+      ticks.appendChild(b);
+    });
+    row.appendChild(left);
+    row.appendChild(ticks);
+    root.appendChild(row);
+  });
+
+  const weekTotal = Object.keys(data).filter(withinThisWeek).reduce((a,k)=>a+countDay(data[k]),0);
+  document.getElementById("todayTicks").textContent = count + (count === 1 ? " tick" : " ticks");
+  document.getElementById("weekTicks").textContent = weekTotal + (weekTotal === 1 ? " tick" : " ticks");
+  document.getElementById("lastUpdated").textContent = data[day].updatedAt ? new Date(data[day].updatedAt).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "—";
+  document.getElementById("note").value = data[day].note || "";
+  renderWeeklySummary(data);
+}
+
+function renderWeeklySummary(data){
+  const box = document.getElementById("weeklySummary");
+  const dates = Object.keys(data).filter(withinThisWeek).sort();
+  const total = dates.reduce((a,k)=>a+countDay(data[k]),0);
+  let exerciseCounts = exercises.map((ex,i)=>{
+    let c = 0;
+    dates.forEach(d => (data[d].ticks[i] || []).forEach(t => { if(t.done) c++; }));
+    return {name:ex[0], count:c};
+  });
+  const used = exerciseCounts.filter(x=>x.count>0).sort((a,b)=>b.count-a.count);
+  const most = used[0] ? `${used[0].name} (${used[0].count})` : "—";
+  const least = exerciseCounts.filter(x=>x.count===0).map(x=>x.name).slice(0,3).join(", ") || "None";
+  box.innerHTML = `
+    <div>Week starts: <strong>${startOfWeekDate(todayKey())}</strong></div>
+    <div>Total ticks: <strong>${total}</strong></div>
+    <div>Most used: <strong>${most}</strong></div>
+    <div>Not yet used this week: <strong>${least}</strong></div>
+  `;
+}
+
+function toggleTick(i,j){
+  const data = ensureToday();
+  const day = todayKey();
+  const item = data[day].ticks[i][j];
+  item.done = !item.done;
+  item.timestamp = item.done ? new Date().toISOString() : null;
+  data[day].updatedAt = new Date().toISOString();
+  saveAll(data);
+  render();
+}
+
+document.getElementById("note").addEventListener("input", e=>{
+  const data = ensureToday();
+  const day = todayKey();
+  data[day].note = e.target.value;
+  data[day].updatedAt = new Date().toISOString();
+  saveAll(data);
+  render();
+});
+
+function resetToday(){
+  if(!confirm("Reset today's ticks and note?")) return;
+  const data = loadAll();
+  data[todayKey()] = blankDay();
+  saveAll(data);
+  render();
+}
+
+function showAbout(){
+  const p = document.getElementById("aboutPanel");
+  p.style.display = p.style.display === "none" ? "block" : "none";
+}
+
+function exportPayload(){
+  return { app:"GTG 50", version:APP_VERSION, exportedAt:new Date().toISOString(), exercises, data:loadAll() };
+}
+
+function exportJSON(){
+  download(new Blob([JSON.stringify(exportPayload(), null, 2)], {type:"application/json"}), `GTG50_export_${todayKey()}.json`);
+}
+
+function exportCSV(){
+  const data = loadAll();
+  let rows = [["date","exercise","target","purpose","set_number","completed","timestamp","note"]];
+  Object.keys(data).sort().forEach(date=>{
+    const d = normaliseDay(data[date]);
+    exercises.forEach((ex,i)=>{
+      (d.ticks[i] || []).forEach((t,j)=>{
+        rows.push([date, ex[0], ex[1], ex[2], j+1, t.done ? "true":"false", t.timestamp || "", d.note || ""]);
+      });
+    });
+  });
+  const csv = rows.map(r => r.map(x => `"${String(x).replaceAll('"','""')}"`).join(",")).join("\n");
+  download(new Blob([csv], {type:"text/csv"}), `GTG50_export_${todayKey()}.csv`);
+}
+
+function copyCoachReport(){
+  const data = ensureToday();
+  const dates = Object.keys(data).filter(withinThisWeek).sort();
+  let lines = [];
+  lines.push("GTG 50 Coaching Report");
+  lines.push("Version: " + APP_VERSION);
+  lines.push("Week starting: " + startOfWeekDate(todayKey()));
+  lines.push("Report date: " + todayKey());
+  lines.push("");
+  lines.push("Weekly exercise ticks:");
+  exercises.forEach((ex,i)=>{
+    let c = 0;
+    dates.forEach(d => (data[d].ticks[i] || []).forEach(t => { if(t.done) c++; }));
+    if(c > 0) lines.push("- " + ex[0] + ": " + c + " / " + (dates.length * 3));
+  });
+  lines.push("");
+  lines.push("Daily totals:");
+  dates.forEach(d => lines.push("- " + d + ": " + countDay(data[d]) + " ticks" + (data[d].note ? " | Note: " + data[d].note : "")));
+  lines.push("");
+  lines.push("Coach request: Please review balance, consistency, injury-prehab coverage and suggest any small changes.");
+  navigator.clipboard.writeText(lines.join("\n")).then(()=>alert("Coach report copied. Paste it into ChatGPT when ready."));
+}
+
+document.getElementById("importFile").addEventListener("change", async (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const incoming = JSON.parse(text);
+    const incomingData = incoming.data || incoming;
+    if(!incomingData || typeof incomingData !== "object") throw new Error("No data found.");
+    const current = loadAll();
+    const merged = {...current};
+    Object.keys(incomingData).forEach(date=>{
+      merged[date] = normaliseDay(incomingData[date]);
+    });
+    saveAll(merged);
+    alert("Import complete.");
+    render();
+  }catch(err){
+    alert("Import failed: " + err.message);
+  }
+  e.target.value = "";
+});
+
+function download(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+if(location.protocol === "file:"){
+  document.getElementById("installHint").style.display = "block";
+}
+
+if("serviceWorker" in navigator && location.protocol !== "file:"){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+render();
+</script>
+</body>
+</html>
